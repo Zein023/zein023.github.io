@@ -1,0 +1,168 @@
+---
+import '../styles/global.css';
+
+const {
+  title = 'Muhammad Zein Arridho',
+  description = 'Informatics Engineering student focused on data analysis, data engineering, and predictive modeling.',
+  canonical = Astro.url.pathname,
+} = Astro.props;
+
+const hasOg = await import('node:fs').then(({ existsSync }) =>
+  existsSync(new URL('../../public/og-image.png', import.meta.url))
+);
+const url = new URL(canonical, Astro.site);
+---
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    {hasOg && <meta property="og:image" content="https://zein023.github.io/og-image.png" />}
+    <meta name="twitter:card" content={hasOg ? 'summary_large_image' : 'summary'} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem('theme') === 'light' ? 'light' : 'dark';
+      } catch {}
+    </script>
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'Person',
+        name: 'Muhammad Zein Arridho',
+        url: 'https://zein023.github.io',
+        email: 'zeinarr66@gmail.com',
+        sameAs: [
+          'https://github.com/Zein023',
+          'https://www.linkedin.com/in/zein-arridho-27a437388/',
+        ],
+        alumniOf: {
+          '@type': 'CollegeOrUniversity',
+          name: 'Politeknik Negeri Bandung',
+        },
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: 'Bandung',
+          addressRegion: 'West Java',
+          addressCountry: 'Indonesia',
+        },
+      })}
+    />
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <a class="skip" href="#main">Skip to main content</a>
+
+    <header class="sticky top-0 z-20 w-full border-b border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur-md">
+      <div class="relative mx-auto flex max-w-5xl items-center gap-4 px-6 py-4">
+        <a class="brand shrink-0" href="/">zein.</a>
+        <nav id="nav" class="site-nav ml-auto" aria-label="Primary">
+          <a href="/#projects">Projects</a>
+          <a href="/#skills">Skills</a>
+          <a href="/#about">About</a>
+          <a href="/#contact">Contact</a>
+        </nav>
+        <div class="ml-auto flex items-center gap-2 sm:ml-4">
+          <button
+            type="button"
+            class="theme inline-flex h-9 w-9 items-center justify-center p-0"
+            aria-label="Toggle light and dark theme"
+          >
+            <svg
+              class="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" />
+              <path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" />
+              <path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" />
+              <path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" />
+              <path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="menu-btn h-9 w-9 p-0"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="nav"
+          >
+            <svg
+              class="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 6h16" />
+              <path d="M4 12h16" />
+              <path d="M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="flex-1">
+      <slot />
+    </div>
+
+    <footer class="w-full border-t border-[var(--border)]">
+      <div class="mx-auto max-w-5xl px-6 py-6 text-xs text-[var(--text-muted)]">
+        © {new Date().getFullYear()} Muhammad Zein Arridho · Built with Astro &amp; Tailwind CSS.
+      </div>
+    </footer>
+
+    <script is:inline>
+      const themeBtn = document.querySelector('.theme');
+      themeBtn?.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+        document.documentElement.dataset.theme = next;
+        try {
+          localStorage.setItem('theme', next);
+        } catch {}
+      });
+
+      const menuBtn = document.querySelector('.menu-btn');
+      const navEl = document.querySelector('#nav');
+      menuBtn?.addEventListener('click', () => {
+        const open = menuBtn.getAttribute('aria-expanded') !== 'true';
+        menuBtn.setAttribute('aria-expanded', String(open));
+        navEl?.classList.toggle('open', open);
+      });
+
+      navEl?.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => {
+          menuBtn?.setAttribute('aria-expanded', 'false');
+          navEl?.classList.remove('open');
+        });
+      });
+    </script>
+  </body>
+</html>

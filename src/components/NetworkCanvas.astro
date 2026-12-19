@@ -1,0 +1,234 @@
+---
+// Subtle interactive node-graph canvas with a radial CSS dot-grid fallback.
+// Mount inside a `relative overflow-hidden` container (e.g., the hero <section>).
+---
+
+<div class="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+  <div class="hero-dot-grid absolute inset-0 opacity-90"></div>
+  <canvas
+    id="network-canvas"
+    class="network-canvas block h-full w-full"
+  ></canvas>
+</div>
+
+<style>
+  .network-canvas {
+    -webkit-mask-image: radial-gradient(ellipse 90% 85% at 55% 45%, #000 35%, transparent 100%);
+    mask-image: radial-gradient(ellipse 90% 85% at 55% 45%, #000 35%, transparent 100%);
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const canvas = document.getElementById('network-canvas');
+    if (!(canvas instanceof HTMLCanvasElement)) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const host = canvas.closest('section') || canvas.parentElement;
+    if (!host) return;
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const pointer = { x: -9999, y: -9999, active: false };
+    const CONNECT_DIST = 145;
+    const POINTER_DIST = 170;
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let nodes = [];
+    let rafId = 0;
+
+    function getPalette() {
+      const isLight = document.documentElement.dataset.theme === 'light';
+      if (isLight) {
+        return {
+          node: 'rgba(82, 82, 91, 0.40)',
+          edge: [82, 82, 91],
+          edgeMaxAlpha: 0.16,
+          accent: [5, 150, 105],
+        };
+      }
+      return {
+        node: 'rgba(161, 161, 170, 0.45)',
+        edge: [161, 161, 170],
+        edgeMaxAlpha: 0.18,
+        accent: [52, 211, 153],
+      };
+    }
+
+    function createNodes(w, h) {
+      const area = w * h;
+      const count = Math.max(24, Math.min(64, Math.round(area / 14000)));
+      const list = [];
+      for (let i = 0; i < count; i++) {
+        list.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.28,
+          vy: (Math.random() - 0.5) * 0.28,
+          r: 1.5 + Math.random() * 1.4,
+        });
+      }
+      return list;
+    }
+
+    function resize() {
+      const rect = host.getBoundingClientRect();
+      const nextW = Math.max(1, Math.round(rect.width));
+      const nextH = Math.max(1, Math.round(rect.height));
+      if (nextW === width && nextH === height) return;
+
+      const prevW = width;
+      const prevH = height;
+      width = nextW;
+      height = nextH;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (nodes.length === 0) {
+        nodes = createNodes(width, height);
+      } else if (prevW > 0 && prevH > 0) {
+        const sx = width / prevW;
+        const sy = height / prevH;
+        for (const n of nodes) {
+          n.x *= sx;
+          n.y *= sy;
+        }
+      }
+      draw();
+    }
+
+    function draw() {
+      if (width === 0 || height === 0) return;
+      const pal = getPalette();
+      ctx.clearRect(0, 0, width, height);
+
+      // Draw edges between nearby nodes
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j];
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < CONNECT_DIST) {
+            const strength = 1 - dist / CONNECT_DIST;
+            let nearPointer = false;
+            if (pointer.active) {
+              const mx = (a.x + b.x) * 0.5;
+              const my = (a.y + b.y) * 0.5;
+              nearPointer = Math.hypot(mx - pointer.x, my - pointer.y) < POINTER_DIST;
+            }
+            if (nearPointer) {
+              const [ar, ag, ab] = pal.accent;
+              ctx.strokeStyle = `rgba(${ar}, ${ag}, ${ab}, ${(strength * 0.35).toFixed(3)})`;
+            } else {
+              const [er, eg, eb] = pal.edge;
+              ctx.strokeStyle = `rgba(${er}, ${eg}, ${eb}, ${(strength * pal.edgeMaxAlpha).toFixed(3)})`;
+            }
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Draw cursor connections
+      if (pointer.active) {
+        const [ar, ag, ab] = pal.accent;
+        for (const n of nodes) {
+          const dist = Math.hypot(n.x - pointer.x, n.y - pointer.y);
+          if (dist < POINTER_DIST) {
+            const strength = 1 - dist / POINTER_DIST;
+            ctx.strokeStyle = `rgba(${ar}, ${ag}, ${ab}, ${(strength * 0.32).toFixed(3)})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(pointer.x, pointer.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Draw nodes
+      const [ar, ag, ab] = pal.accent;
+      for (const n of nodes) {
+        let nearPointer = false;
+        let pStrength = 0;
+        if (pointer.active) {
+          const dist = Math.hypot(n.x - pointer.x, n.y - pointer.y);
+          if (dist < POINTER_DIST) {
+            nearPointer = true;
+            pStrength = 1 - dist / POINTER_DIST;
+          }
+        }
+        ctx.fillStyle = nearPointer
+          ? `rgba(${ar}, ${ag}, ${ab}, ${(0.45 + pStrength * 0.45).toFixed(3)})`
+          : pal.node;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, nearPointer ? n.r + pStrength * 1.1 : n.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function step() {
+      for (const n of nodes) {
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.x < 0) { n.x = 0; n.vx = Math.abs(n.vx); }
+        else if (n.x > width) { n.x = width; n.vx = -Math.abs(n.vx); }
+        if (n.y < 0) { n.y = 0; n.vy = Math.abs(n.vy); }
+        else if (n.y > height) { n.y = height; n.vy = -Math.abs(n.vy); }
+      }
+      draw();
+      rafId = window.requestAnimationFrame(step);
+    }
+
+    function onPointerMove(e) {
+      const rect = host.getBoundingClientRect();
+      pointer.x = e.clientX - rect.left;
+      pointer.y = e.clientY - rect.top;
+      pointer.active = true;
+      if (reduceMotion) draw();
+    }
+
+    function onPointerLeave() {
+      pointer.active = false;
+      pointer.x = -9999;
+      pointer.y = -9999;
+      if (reduceMotion) draw();
+    }
+
+    resize();
+    if (!reduceMotion) {
+      host.addEventListener('pointermove', onPointerMove, { passive: true });
+      host.addEventListener('pointerleave', onPointerLeave, { passive: true });
+      rafId = window.requestAnimationFrame(step);
+    }
+
+    if ('ResizeObserver' in window) {
+      const ro = new ResizeObserver(() => resize());
+      ro.observe(host);
+    } else {
+      window.addEventListener('resize', resize, { passive: true });
+    }
+
+    const themeObserver = new MutationObserver(() => draw());
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+
+    window.addEventListener('pagehide', () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      themeObserver.disconnect();
+    });
+  })();
+</script>

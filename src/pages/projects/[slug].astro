@@ -1,0 +1,94 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectDiagram from '../../components/ProjectDiagram.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, prev: all[i - 1], next: all[i + 1] },
+  }));
+}
+
+const { entry, prev, next } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<BaseLayout title={`${entry.data.title} | Muhammad Zein Arridho`} description={entry.data.summary}>
+  <main id="main" class="w-full">
+    <article class="mx-auto max-w-4xl px-6 py-12 md:py-16">
+      <a
+        href="/#projects"
+        class="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--text-muted)] hover:text-[var(--accent)]"
+      >
+        ← Back to Projects
+      </a>
+
+      <p class="eyebrow mt-6">
+        {String(entry.data.order).padStart(2, '0')} / {entry.data.category} ·{' '}
+        <span class="date">{entry.data.period}</span>
+      </p>
+
+      <h1 class="mt-3 text-3xl font-bold leading-tight tracking-tight text-[var(--text-primary)] sm:text-4xl">
+        {entry.data.title}
+      </h1>
+
+      <p class="mt-3 max-w-[65ch] text-base leading-relaxed text-[var(--text-secondary)]">
+        {entry.data.summary}
+      </p>
+
+      <div class="mt-5 flex flex-wrap gap-2">
+        {entry.data.tags.map((t) => (
+          <span class="tag">{t}</span>
+        ))}
+      </div>
+
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a
+          class="button"
+          href={entry.data.repoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub ↗
+        </a>
+        {entry.data.demoUrl && (
+          <a
+            class="button"
+            href={entry.data.demoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Live Demo ↗
+          </a>
+        )}
+      </div>
+
+      <ProjectDiagram diagramKey={entry.data.diagramKey} title={entry.data.title} />
+
+      <div class="prose-case">
+        <Content />
+      </div>
+
+      <nav
+        class="mt-12 flex flex-wrap items-center gap-3 border-t border-[var(--border)] pt-8"
+        aria-label="Project navigation"
+      >
+        {prev && (
+          <a class="button" href={`/projects/${prev.id}`}>
+            ← Previous
+          </a>
+        )}
+        <a class="button" href="/#projects">
+          All Projects
+        </a>
+        {next && (
+          <a class="button sm:ml-auto" href={`/projects/${next.id}`}>
+            Next →
+          </a>
+        )}
+      </nav>
+    </article>
+  </main>
+</BaseLayout>

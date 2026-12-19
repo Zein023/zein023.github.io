@@ -1,0 +1,406 @@
+---
+interface Stage {
+  step: string;
+  label: string;
+  line1: string;
+  line2: string;
+  accent?: boolean;
+}
+
+interface DiagramSpec {
+  caption: string;
+  stages: [Stage, Stage, Stage, Stage];
+}
+
+interface Props {
+  diagramKey: 'datavidia' | 'yolo26' | 'sales-bi' | 'neo4j' | 'retail-db';
+  title: string;
+}
+
+const { diagramKey, title } = Astro.props;
+
+const diagrams: Record<Props['diagramKey'], DiagramSpec> = {
+  datavidia: {
+    caption: 'TABULAR ML PIPELINE',
+    stages: [
+      {
+        step: '01',
+        label: 'Raw Data',
+        line1: 'Competition tabular',
+        line2: 'dataset inputs',
+      },
+      {
+        step: '02',
+        label: 'EDA & Cleaning',
+        line1: 'Missing-value handling',
+        line2: 'Python · Pandas',
+      },
+      {
+        step: '03',
+        label: 'Feature Eng.',
+        line1: 'Tabular transformations',
+        line2: 'Structured notebooks',
+      },
+      {
+        step: '04',
+        label: 'Versioned Flow',
+        line1: 'Reproducible pipeline',
+        line2: 'Kaggle · Git',
+        accent: true,
+      },
+    ],
+  },
+  yolo26: {
+    caption: 'COMPUTER VISION PIPELINE',
+    stages: [
+      {
+        step: '01',
+        label: 'Field Imagery',
+        line1: 'Snakes · Monkeys',
+        line2: 'Monitor lizards',
+      },
+      {
+        step: '02',
+        label: 'Roboflow Prep',
+        line1: 'Dataset curation',
+        line2: 'Low-light augmentation',
+      },
+      {
+        step: '03',
+        label: 'YOLO26 Model',
+        line1: 'Train & evaluate',
+        line2: 'Google Colab',
+      },
+      {
+        step: '04',
+        label: 'Inference',
+        line1: 'Real-time detection',
+        line2: 'Python pipeline',
+        accent: true,
+      },
+    ],
+  },
+  'sales-bi': {
+    caption: 'DATA WAREHOUSE & BI PIPELINE',
+    stages: [
+      {
+        step: '01',
+        label: 'Transactions',
+        line1: 'Multi-year source',
+        line2: 'sales records',
+      },
+      {
+        step: '02',
+        label: 'Power BI ETL',
+        line1: 'Clean & consolidate',
+        line2: 'Unified data source',
+      },
+      {
+        step: '03',
+        label: 'Data Warehouse',
+        line1: 'Star & Snowflake',
+        line2: 'dimensional schemas',
+      },
+      {
+        step: '04',
+        label: 'BI Reporting',
+        line1: 'DAX: Total Revenue,',
+        line2: 'Cost & Profit',
+        accent: true,
+      },
+    ],
+  },
+  neo4j: {
+    caption: 'GRAPH MODELING & OPTIMIZATION FLOW',
+    stages: [
+      {
+        step: '01',
+        label: 'Source Datasets',
+        line1: 'Panama Papers &',
+        line2: 'MultiGraphMatch',
+      },
+      {
+        step: '02',
+        label: 'Graph Model',
+        line1: 'Multi-entity relations',
+        line2: 'Neo4j Desktop',
+      },
+      {
+        step: '03',
+        label: 'Query Profiling',
+        line1: 'Cypher execution',
+        line2: 'plan inspection',
+      },
+      {
+        step: '04',
+        label: 'Refactoring',
+        line1: 'Schema strategies',
+        line2: 'for faster traversal',
+        accent: true,
+      },
+    ],
+  },
+  'retail-db': {
+    caption: 'RELATIONAL DATABASE ARCHITECTURE',
+    stages: [
+      {
+        step: '01',
+        label: 'Retail Ops',
+        line1: 'Multi-branch stock',
+        line2: '& sales transactions',
+      },
+      {
+        step: '02',
+        label: 'Normalized DB',
+        line1: 'Relational schema',
+        line2: 'PostgreSQL',
+      },
+      {
+        step: '03',
+        label: 'PL/pgSQL Logic',
+        line1: 'Triggers & stored',
+        line2: 'procedures',
+      },
+      {
+        step: '04',
+        label: 'Automation',
+        line1: 'Validation functions',
+        line2: '& reporting views',
+        accent: true,
+      },
+    ],
+  },
+};
+
+const spec = diagrams[diagramKey];
+const desktopArrowId = `arrow-desktop-${diagramKey}`;
+const mobileArrowId = `arrow-mobile-${diagramKey}`;
+const desktopTitleId = `diagram-desktop-title-${diagramKey}`;
+const mobileTitleId = `diagram-mobile-title-${diagramKey}`;
+const summaryText = `${spec.caption}: ${spec.stages.map((s) => `${s.label} (${s.line1} ${s.line2})`).join(' → ')}`;
+---
+
+<figure class="my-8 rounded-xl border border-[var(--border)] bg-[var(--surface)]/80 p-4 sm:p-6">
+  <!-- Desktop / Tablet Horizontal SVG -->
+  <svg
+    class="hidden h-auto w-full sm:block"
+    viewBox="0 0 840 180"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    role="img"
+    aria-labelledby={desktopTitleId}
+  >
+    <title id={desktopTitleId}>Architecture flow diagram for {title}: {summaryText}</title>
+    <defs>
+      <marker
+        id={desktopArrowId}
+        viewBox="0 0 10 10"
+        refX="8"
+        refY="5"
+        markerWidth="6"
+        markerHeight="6"
+        orient="auto-start-reverse"
+      >
+        <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </marker>
+    </defs>
+
+    <text
+      x="20"
+      y="20"
+      fill="var(--text-muted)"
+      font-family="JetBrains Mono, ui-monospace, monospace"
+      font-size="10.5"
+      letter-spacing="1.2"
+    >
+      {spec.caption}
+    </text>
+
+    {spec.stages.map((stage, idx) => {
+      const boxW = 184;
+      const boxH = 112;
+      const gap = 22;
+      const x = 19 + idx * (boxW + gap);
+      const y = 38;
+      const isAccent = Boolean(stage.accent);
+      return (
+        <g>
+          <rect
+            x={x}
+            y={y}
+            width={boxW}
+            height={boxH}
+            rx="10"
+            fill={isAccent ? 'var(--accent-soft)' : 'var(--bg)'}
+            stroke={isAccent ? 'var(--accent)' : 'var(--border)'}
+            stroke-width={isAccent ? '1.5' : '1.25'}
+          />
+          <text
+            x={x + 14}
+            y={y + 24}
+            fill={isAccent ? 'var(--accent)' : 'var(--text-muted)'}
+            font-family="JetBrains Mono, ui-monospace, monospace"
+            font-size="10.5"
+            font-weight="600"
+          >
+            {stage.step}
+          </text>
+          <circle
+            cx={x + boxW - 16}
+            cy={y + 20}
+            r="3.25"
+            fill={isAccent ? 'var(--accent)' : 'var(--border)'}
+          />
+          <text
+            x={x + 14}
+            y={y + 52}
+            fill="var(--text-primary)"
+            font-family="Inter, system-ui, sans-serif"
+            font-size="14"
+            font-weight="600"
+          >
+            {stage.label}
+          </text>
+          <text
+            x={x + 14}
+            y={y + 74}
+            fill="var(--text-secondary)"
+            font-family="Inter, system-ui, sans-serif"
+            font-size="11.5"
+          >
+            {stage.line1}
+          </text>
+          <text
+            x={x + 14}
+            y={y + 92}
+            fill={isAccent ? 'var(--accent)' : 'var(--text-muted)'}
+            font-family="JetBrains Mono, ui-monospace, monospace"
+            font-size="10"
+          >
+            {stage.line2}
+          </text>
+
+          {idx < spec.stages.length - 1 && (
+            <line
+              x1={x + boxW + 2}
+              y1={y + boxH / 2}
+              x2={x + boxW + gap - 3}
+              y2={y + boxH / 2}
+              stroke="var(--accent)"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              marker-end={`url(#${desktopArrowId})`}
+            />
+          )}
+        </g>
+      );
+    })}
+  </svg>
+
+  <!-- Mobile Vertical SVG (zero clipping at 375px) -->
+  <svg
+    class="block h-auto w-full sm:hidden"
+    viewBox="0 0 320 444"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    role="img"
+    aria-labelledby={mobileTitleId}
+  >
+    <title id={mobileTitleId}>Architecture flow diagram for {title}: {summaryText}</title>
+    <defs>
+      <marker
+        id={mobileArrowId}
+        viewBox="0 0 10 10"
+        refX="8"
+        refY="5"
+        markerWidth="6"
+        markerHeight="6"
+        orient="auto-start-reverse"
+      >
+        <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </marker>
+    </defs>
+
+    <text
+      x="14"
+      y="19"
+      fill="var(--text-muted)"
+      font-family="JetBrains Mono, ui-monospace, monospace"
+      font-size="10"
+      letter-spacing="1.1"
+    >
+      {spec.caption}
+    </text>
+
+    {spec.stages.map((stage, idx) => {
+      const boxW = 292;
+      const boxH = 82;
+      const gap = 22;
+      const x = 14;
+      const y = 32 + idx * (boxH + gap);
+      const isAccent = Boolean(stage.accent);
+      return (
+        <g>
+          <rect
+            x={x}
+            y={y}
+            width={boxW}
+            height={boxH}
+            rx="10"
+            fill={isAccent ? 'var(--accent-soft)' : 'var(--bg)'}
+            stroke={isAccent ? 'var(--accent)' : 'var(--border)'}
+            stroke-width={isAccent ? '1.5' : '1.25'}
+          />
+          <text
+            x={x + 16}
+            y={y + 24}
+            fill={isAccent ? 'var(--accent)' : 'var(--text-muted)'}
+            font-family="JetBrains Mono, ui-monospace, monospace"
+            font-size="10.5"
+            font-weight="600"
+          >
+            {stage.step}
+          </text>
+          <circle
+            cx={x + boxW - 16}
+            cy={y + 20}
+            r="3.25"
+            fill={isAccent ? 'var(--accent)' : 'var(--border)'}
+          />
+          <text
+            x={x + 16}
+            y={y + 46}
+            fill="var(--text-primary)"
+            font-family="Inter, system-ui, sans-serif"
+            font-size="14"
+            font-weight="600"
+          >
+            {stage.label}
+          </text>
+          <text
+            x={x + 16}
+            y={y + 66}
+            fill="var(--text-secondary)"
+            font-family="Inter, system-ui, sans-serif"
+            font-size="11.5"
+          >
+            {stage.line1} · {stage.line2}
+          </text>
+
+          {idx < spec.stages.length - 1 && (
+            <line
+              x1={x + boxW / 2}
+              y1={y + boxH + 2}
+              x2={x + boxW / 2}
+              y2={y + boxH + gap - 3}
+              stroke="var(--accent)"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              marker-end={`url(#${mobileArrowId})`}
+            />
+          )}
+        </g>
+      );
+    })}
+  </svg>
+</figure>
